@@ -261,6 +261,14 @@ def trigger_3d_reconstruction(
         detail = {"status": "failed", "backend": "colmap", "message": str(exc)}
         detail.update(getattr(exc, "details", {}) or {})
         raise HTTPException(status_code=500, detail=detail)
+    except Exception as exc:
+        job.status = "failed"
+        job.error_message = str(exc)
+        db.commit()
+        raise HTTPException(
+            status_code=500,
+            detail={"status": "error", "backend": "photogrammetry", "message": f"3D reconstruction failed: {str(exc)}"},
+        )
 
     recon_record = (
         db.query(Reconstruction3D)

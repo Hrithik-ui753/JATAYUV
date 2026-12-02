@@ -77,6 +77,7 @@ export default function ProjectWorkspacePage({ params }: { params: { id: string 
   const [changeResult, setChangeResult] = useState<ChangeDetectionResult | null>(null);
 
   const loadResults = useCallback(async () => {
+    if (!params?.id) return;
     try {
       const recon = await api.get3DReconstructionResult(params.id);
       setReconResult(recon);
@@ -84,9 +85,10 @@ export default function ProjectWorkspacePage({ params }: { params: { id: string 
       // 404 simply means nothing has been reconstructed for this mission yet.
       setReconResult(null);
     }
-  }, [params.id]);
+  }, [params?.id]);
 
   useEffect(() => {
+    if (!params?.id) return;
     const load = async () => {
       try {
         setLoading(true);
@@ -102,7 +104,7 @@ export default function ProjectWorkspacePage({ params }: { params: { id: string 
       }
     };
     load();
-  }, [params.id, loadResults]);
+  }, [params?.id, loadResults]);
 
   const preImage = images[0] ?? null;
   const postImage = images[1] ?? null;
